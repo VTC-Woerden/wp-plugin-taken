@@ -6,7 +6,8 @@ WordPress plugin voor VTC Woerden om taken van teams te beheren en te tonen: alg
 
 - **Taken > Alle taken / Nieuwe taak**: taken per team (Algemeen, Bardienst), met datum, tijd en optionele eindtijd. Filteren op team en type, en exporteren naar Excel.
 - **Taken > Wedstrijden**: thuiswedstrijden uit Nevobo ophalen en per wedstrijd een team kiezen voor tellen en fluiten. Met een takenoverzicht per team, een teller per dag, de uitwedstrijden van die dag, en controles (rood als een team zelf speelt, oranje als een team die dag niet of uit speelt).
-- **Taken > Instellingen**: verborgen poules, tweede scheidsrechter, alleen tellers, de minimale tijd tussen eigen wedstrijd en taak, teams koppelen aan Nevobo, en gegevens overnemen uit de oude wedstrijd planner.
+- **Taken > Weekbericht**: per week welke teams taken hebben en wie het weekbericht krijgt (of waarom niet), met de tekst van het bericht en een knop om de week met de hand in de wachtrij te zetten. Zie hieronder.
+- **Taken > Instellingen**: weekbericht automatisch versturen (aan/uit), verborgen poules, tweede scheidsrechter, alleen tellers, de minimale tijd tussen eigen wedstrijd en taak, teams koppelen aan Nevobo, en gegevens overnemen uit de oude wedstrijd planner.
 - **Rol "Takenbeheerder"**: kan alleen het Taken menu gebruiken.
 
 ## Op de website
@@ -21,9 +22,19 @@ WordPress plugin voor VTC Woerden om taken van teams te beheren en te tonen: alg
   - `/?vtc_scherm=weekschema&weeknummer=47&jaar=2026&columns=2` (met bardiensten)
   - Na het uitschakelen van de oude wedstrijd planner werken ook `/wedstrijddag/` en `/weekschema/` weer.
 
+## Weekbericht
+
+Elke maandag om 08:00 krijgt ieder team met taken die week één e-mail met al zijn taken. Het versturen doet de plugin [VTC Communicatie](https://github.com/VTC-Woerden/wp-plugin-communicatie): het bericht gaat naar de groep die daar aan het team gekoppeld is. Het ontwerp staat in [PLAN-weekbericht.md](PLAN-weekbericht.md).
+
+- Maak in Communicatie > Templates een template met de sleutel `weektaken`. Te gebruiken: `{{inhoud}}` (de takenlijst), `{{week}}`, `{{periode}}`, `{{aantal}}`, `{{link}}` (de teampagina), en van Communicatie zelf `{{naam}}`, `{{team}}` en `{{groep}}`.
+- Koppel in Communicatie > Groepen elk team aan een groep (bij jeugdteams: de coaches).
+- Zet daarna bij Taken > Instellingen **Weekbericht automatisch versturen** aan. Elke maandag om 06:00 wordt de week dan in de wachtrij gezet, tenzij die week al eerder verstuurd is.
+- Teams zonder gekoppelde groep of zonder leden worden overgeslagen; dat staat op de Weekbericht pagina.
+
 ## Vereisten
 
 - Het `teams` post type (komt uit het thema van de website).
+- Voor het weekbericht: de plugin VTC Communicatie.
 - Nevobo exports van sporthal `WOEPO` en vereniging `CKL9X7N` (zie `plugin.php`).
 
 ## Database

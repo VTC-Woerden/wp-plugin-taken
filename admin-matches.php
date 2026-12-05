@@ -29,7 +29,7 @@ function vtc_taken_admin_files($hook) {
 	}
 
 	// Raise the version numbers when you change these files, so browsers load the new version
-	wp_enqueue_style('vtc_taken_admin', plugin_dir_url(__FILE__) . 'admin-style.css', array(), '1.7.0');
+	wp_enqueue_style('vtc_taken_admin', plugin_dir_url(__FILE__) . 'admin-style.css', array(), '1.8.0');
 	wp_enqueue_script('vtc_taken_admin', plugin_dir_url(__FILE__) . 'admin-matches.js', array(), '1.6.0', true);
 
 	// The task form: Dutch calendar and time fields. 'jquery-ui-datepicker' comes with WordPress.

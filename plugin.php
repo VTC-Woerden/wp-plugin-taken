@@ -34,15 +34,20 @@ define('VTC_TAKEN_MATCH_MINUTES', 120);
 
 require_once(dirname(__FILE__) . '/database.php');
 require_once(dirname(__FILE__) . '/matches.php');
+require_once(dirname(__FILE__) . '/weekbericht.php');
 require_once(dirname(__FILE__) . '/install.php');
 require_once(dirname(__FILE__) . '/admin.php');
 require_once(dirname(__FILE__) . '/admin-matches.php');
+require_once(dirname(__FILE__) . '/admin-weekbericht.php');
 require_once(dirname(__FILE__) . '/admin-settings.php');
 require_once(dirname(__FILE__) . '/shortcode.php');
 require_once(dirname(__FILE__) . '/screens.php');
 
 // Create the table and the role when the plugin is activated
 register_activation_hook(__FILE__, 'vtc_taken_install');
+
+// Stop the daily weekbericht check when the plugin is deactivated (see weekbericht.php)
+register_deactivation_hook(__FILE__, 'vtc_taken_unschedule_weekly_check');
 
 // Also run the install again after a plugin update that changed the table
 add_action('plugins_loaded', 'vtc_taken_check_version');

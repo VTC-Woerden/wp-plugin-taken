@@ -96,6 +96,20 @@ function vtc_taken_page_settings() {
 						</p>
 					</td>
 				</tr>
+				<tr>
+					<th>Weekbericht</th>
+					<td>
+						<label>
+							<input type="checkbox" name="weekbericht_auto" value="1" <?php checked(vtc_taken_weekbericht_auto_enabled()); ?>>
+							Weekbericht automatisch versturen
+						</label>
+						<p class="description">
+							Elke maandagochtend krijgt ieder team met taken die week een e-mail met zijn taken (om 08:00).
+							Zet dit pas aan als de template <code><?php echo esc_html(VTC_TAKEN_WEEK_TEMPLATE); ?></code> bestaat en de teams aan een groep gekoppeld zijn.
+							Zie <a href="<?php echo esc_url(admin_url('admin.php?page=vtc-taken-weekbericht')); ?>">Weekbericht</a>.
+						</p>
+					</td>
+				</tr>
 				<?php foreach ($lists as $name => $info) : ?>
 					<tr>
 						<th><label for="vtc_taken_<?php echo esc_attr($name); ?>"><?php echo esc_html($info['label']); ?></label></th>
@@ -151,6 +165,8 @@ function vtc_taken_handle_save_settings() {
 		$text = isset($_POST[$name]) ? sanitize_textarea_field(wp_unslash($_POST[$name])) : '';
 		vtc_taken_save_setting_list($name, vtc_taken_text_to_list($text));
 	}
+
+	update_option('vtc_taken_weekbericht_auto', empty($_POST['weekbericht_auto']) ? 0 : 1);
 
 	// The time window, between 0 and 10 hours
 	if (isset($_POST['task_window_minutes'])) {

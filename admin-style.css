@@ -336,3 +336,37 @@
 		width: 100%;
 	}
 }
+
+/* Weekbericht page */
+.vtc-taken-muted {
+	color: #646970;
+}
+
+.vtc-taken-problem {
+	color: #b32d2e;
+}
+
+.vtc-taken-week-table {
+	max-width: 1000px;
+}
+
+.vtc-taken-week-text {
+	white-space: pre-wrap;
+	margin: 8px 0 0;
+	padding: 10px;
+	background: #f6f7f7;
+	font-family: inherit;
+	font-size: 13px;
+}
+
+.vtc-taken-week-log {
+	max-width: 1000px;
+	margin: 0 0 15px;
+	padding: 10px 15px;
+	background: #fff;
+	border-left: 4px solid #72aee6;
+}
+
+.vtc-taken-week-log ul {
+	margin: 5px 0 0;
+}
