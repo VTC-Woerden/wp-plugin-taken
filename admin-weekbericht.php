@@ -89,6 +89,14 @@ function vtc_taken_page_weekbericht() {
 
 		<?php vtc_taken_show_week_log($log); ?>
 
+		<?php $can_test = $comm && vtc_taken_comm_can_test() && vtc_comm_template_exists(VTC_TAKEN_WEEK_TEMPLATE); ?>
+		<?php if ($can_test) : ?>
+			<p class="vtc-taken-muted">
+				Met <strong>Test naar mij</strong> gaat het bericht van dat team meteen naar <?php echo esc_html(wp_get_current_user()->user_email); ?>.
+				Het team krijgt niets, en de week telt daarna niet als verstuurd.
+			</p>
+		<?php endif; ?>
+
 		<?php if (empty($rows)) : ?>
 			<p>Geen enkel team heeft taken in deze week.</p>
 		<?php else : ?>
@@ -131,8 +139,16 @@ function vtc_taken_page_weekbericht() {
 								<td>
 									<details>
 										<summary>Bekijken</summary>
-										<pre class="vtc-taken-week-text"><?php echo esc_html(vtc_taken_week_tasks_text($row['tasks'])); ?></pre>
+										<?php if ($can_test) : ?>
+											<iframe class="vtc-taken-week-preview" loading="lazy" title="Weekbericht voor <?php echo esc_attr($row['team']); ?>"
+												src="<?php echo esc_url(vtc_taken_week_preview_url($year, $week, $row['team_id'])); ?>"></iframe>
+										<?php else : ?>
+											<pre class="vtc-taken-week-text"><?php echo esc_html(vtc_taken_week_tasks_text($row['tasks'])); ?></pre>
+										<?php endif; ?>
 									</details>
+									<?php if ($can_test) : ?>
+										<button type="submit" class="button button-small" form="vtc-taken-test-form" name="team_id" value="<?php echo intval($row['team_id']); ?>">Test naar mij</button>
+									<?php endif; ?>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -149,6 +165,15 @@ function vtc_taken_page_weekbericht() {
 					</p>
 				<?php endif; ?>
 			</form>
+
+			<?php if ($can_test) : ?>
+				<form id="vtc-taken-test-form" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+					<input type="hidden" name="action" value="vtc_taken_test_week">
+					<input type="hidden" name="jaar" value="<?php echo intval($year); ?>">
+					<input type="hidden" name="week" value="<?php echo intval($week); ?>">
+					<?php wp_nonce_field('vtc_taken_test_week'); ?>
+				</form>
+			<?php endif; ?>
 		<?php endif; ?>
 	</div>
 
@@ -256,6 +281,10 @@ function vtc_taken_show_weekbericht_result() {
 
 	delete_transient($key);
 
+	if (!empty($result['test'])) {
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($result['test']) . '</p></div>';
+	}
+
 	if ($result['error'] != '') {
 		echo '<div class="notice notice-error is-dismissible"><p>' . esc_html($result['error']) . '</p></div>';
 		return;
@@ -274,3 +303,83 @@ function vtc_taken_show_weekbericht_result() {
 		echo '</ul></div>';
 	}
 }
+
+/*
+ * ------------------------------------------------------------
+ * Preview and test of one team
+ * ------------------------------------------------------------
+ */
+
+// The URL of the preview of one team: the complete email, for the iframe
+function vtc_taken_week_preview_url($year, $week, $team_id) {
+	$url = add_query_arg(array(
+		'action' => 'vtc_taken_preview_week',
+		'jaar' => intval($year),
+		'week' => intval($week),
+		'team' => intval($team_id),
+	), admin_url('admin-post.php'));
+
+	return wp_nonce_url($url, 'vtc_taken_preview_week');
+}
+
+// Shows the email of one team, made by Communicatie with the real tasks
+function vtc_taken_handle_preview_week() {
+	if (!current_user_can('vtc_manage_tasks')) {
+		wp_die('Je hebt geen toegang tot deze pagina.');
+	}
+
+	check_admin_referer('vtc_taken_preview_week');
+
+	if (!vtc_taken_comm_can_test()) {
+		wp_die('De plugin VTC Communicatie is niet actief of te oud voor een voorbeeld.');
+	}
+
+	$year = isset($_GET['jaar']) ? intval($_GET['jaar']) : 0;
+	$week = isset($_GET['week']) ? intval($_GET['week']) : 0;
+	$team_id = isset($_GET['team']) ? intval($_GET['team']) : 0;
+
+	$data = vtc_taken_week_team_data($year, $week, $team_id);
+	if ($data === null) {
+		wp_die('Dit team heeft geen taken in deze week.');
+	}
+
+	$email = vtc_comm_preview(VTC_TAKEN_WEEK_TEMPLATE, 'team:' . $team_id, $data);
+	if (is_wp_error($email)) {
+		wp_die(esc_html($email->get_error_message()));
+	}
+
+	header('Content-Type: text/html; charset=utf-8');
+	echo $email['body']; // The complete email, made by Communicatie with escaped values
+	exit;
+}
+
+add_action('admin_post_vtc_taken_preview_week', 'vtc_taken_handle_preview_week');
+
+// The button 'Test naar mij': sends the email of one team to the logged-in user
+function vtc_taken_handle_test_week() {
+	if (!current_user_can('vtc_manage_tasks')) {
+		wp_die('Je hebt geen toegang tot deze pagina.');
+	}
+
+	check_admin_referer('vtc_taken_test_week');
+
+	$year = isset($_POST['jaar']) ? intval($_POST['jaar']) : 0;
+	$week = isset($_POST['week']) ? intval($_POST['week']) : 0;
+	$team_id = isset($_POST['team_id']) ? intval($_POST['team_id']) : 0;
+	$address = wp_get_current_user()->user_email;
+
+	$sent = vtc_taken_send_week_test($year, $week, $team_id, $address);
+
+	if (is_wp_error($sent)) {
+		$result = array('sent' => array(), 'skipped' => array(), 'error' => 'De test is niet verstuurd: ' . $sent->get_error_message());
+	} else {
+		$result = array('sent' => array(), 'skipped' => array(), 'error' => '', 'test' => 'Test van ' . get_the_title($team_id) . ' verstuurd naar ' . $address . '.');
+	}
+
+	set_transient('vtc_taken_weekbericht_result_' . get_current_user_id(), $result, MINUTE_IN_SECONDS);
+
+	wp_safe_redirect(vtc_taken_weekbericht_url($year, $week));
+	exit;
+}
+
+add_action('admin_post_vtc_taken_test_week', 'vtc_taken_handle_test_week');

@@ -232,6 +232,44 @@ function vtc_taken_comm_available() {
 	return defined('VTC_COMM_API_VERSION') && VTC_COMM_API_VERSION >= 1;
 }
 
+// True when Communicatie can show a preview and send a test (its public functions of version 2)
+function vtc_taken_comm_can_test() {
+	return defined('VTC_COMM_API_VERSION') && VTC_COMM_API_VERSION >= 2;
+}
+
+/*
+ * The data of the weekbericht for one team, as it would be passed to vtc_comm_queue().
+ * Null when the team has no tasks in this week.
+ */
+function vtc_taken_week_team_data($year, $week, $team_id) {
+	$per_team = vtc_taken_get_week_tasks_per_team($year, $week);
+	$team_id = intval($team_id);
+
+	if (empty($per_team[$team_id])) {
+		return null;
+	}
+
+	return vtc_taken_week_message_data($team_id, $per_team[$team_id], $year, $week);
+}
+
+/*
+ * Sends the weekbericht of one team right now to one address, as a test.
+ * The team gets nothing, and it is not saved in the log, so the Monday run still sends this week.
+ * Returns true or a WP_Error.
+ */
+function vtc_taken_send_week_test($year, $week, $team_id, $email_address) {
+	if (!vtc_taken_comm_can_test()) {
+		return new WP_Error('vtc_taken_comm', 'De plugin VTC Communicatie is niet actief of te oud om een test te versturen.');
+	}
+
+	$data = vtc_taken_week_team_data($year, $week, $team_id);
+	if ($data === null) {
+		return new WP_Error('vtc_taken_week', 'Dit team heeft geen taken in deze week.');
+	}
+
+	return vtc_comm_send_test(VTC_TAKEN_WEEK_TEMPLATE, 'team:' . intval($team_id), $data, $email_address);
+}
+
 /*
  * Every team with tasks in this week, with who would get the message. For the Weekbericht page.
  * Returns a list of arrays, sorted by team name:

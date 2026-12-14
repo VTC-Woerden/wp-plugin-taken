@@ -370,3 +370,18 @@
 .vtc-taken-week-log ul {
 	margin: 5px 0 0;
 }
+
+/* Weekbericht: the email as the team gets it, and the test button below it */
+.vtc-taken-week-preview {
+	display: block;
+	width: 100%;
+	min-width: 420px;
+	height: 520px;
+	margin: 8px 0;
+	border: 1px solid #dcdcde;
+	background: #f3f4f6;
+}
+
+.vtc-taken-week-table td .button-small {
+	margin-top: 6px;
+}
