@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
 
 // Raise this number when the database table changes.
 // The plugin then updates the table automatically (see vtc_taken_check_version).
-define('VTC_TAKEN_DB_VERSION', '1.3');
+define('VTC_TAKEN_DB_VERSION', '1.4');
 
 // The Nevobo Excel export with all matches in our sports hall
 define('VTC_TAKEN_NEVOBO_URL', 'https://api.nevobo.nl/export/sporthal/WOEPO/programma.xlsx');
@@ -34,11 +34,14 @@ define('VTC_TAKEN_MATCH_MINUTES', 120);
 
 require_once(dirname(__FILE__) . '/database.php');
 require_once(dirname(__FILE__) . '/matches.php');
+require_once(dirname(__FILE__) . '/nevobo-log.php');
+require_once(dirname(__FILE__) . '/nevobo-cron.php');
 require_once(dirname(__FILE__) . '/weekbericht.php');
 require_once(dirname(__FILE__) . '/install.php');
 require_once(dirname(__FILE__) . '/admin.php');
 require_once(dirname(__FILE__) . '/admin-matches.php');
 require_once(dirname(__FILE__) . '/admin-weekbericht.php');
+require_once(dirname(__FILE__) . '/admin-nevobo.php');
 require_once(dirname(__FILE__) . '/admin-settings.php');
 require_once(dirname(__FILE__) . '/shortcode.php');
 require_once(dirname(__FILE__) . '/screens.php');
@@ -46,8 +49,13 @@ require_once(dirname(__FILE__) . '/screens.php');
 // Create the table and the role when the plugin is activated
 register_activation_hook(__FILE__, 'vtc_taken_install');
 
-// Stop the daily weekbericht check when the plugin is deactivated (see weekbericht.php)
-register_deactivation_hook(__FILE__, 'vtc_taken_unschedule_weekly_check');
+// Stop the planned events when the plugin is deactivated
+register_deactivation_hook(__FILE__, 'vtc_taken_deactivate');
+
+function vtc_taken_deactivate() {
+	vtc_taken_unschedule_weekly_check();  // weekbericht.php
+	vtc_taken_unschedule_nevobo_import(); // nevobo-cron.php
+}
 
 // Also run the install again after a plugin update that changed the table
 add_action('plugins_loaded', 'vtc_taken_check_version');

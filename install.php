@@ -71,6 +71,50 @@ function vtc_taken_install() {
 
 	dbDelta($sql);
 
+	// The log of the Nevobo updates: one row per run (by hand or automatic).
+	// run_by = 'automatisch' or the name of the user who clicked the button
+	// status = 'ok', 'fout' (Nevobo could not be read) or 'overgeslagen' (an update was already running)
+	// error  = the error when status is 'fout', or a warning when status is 'ok'
+	//          (for example: the away matches could not be read)
+	$imports_table = vtc_taken_imports_table_name();
+
+	$sql = "CREATE TABLE $imports_table (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		started_at datetime NOT NULL,
+		run_by varchar(100) NOT NULL,
+		status varchar(20) NOT NULL,
+		error text NULL,
+		count_new int(11) NOT NULL DEFAULT 0,
+		count_changed int(11) NOT NULL DEFAULT 0,
+		count_cancelled int(11) NOT NULL DEFAULT 0,
+		count_away int(11) NOT NULL DEFAULT 0,
+		PRIMARY KEY  (id),
+		KEY started_at (started_at)
+	) $charset_collate;";
+
+	dbDelta($sql);
+
+	// One row per home match that a Nevobo update added, changed or cancelled.
+	// change_type = 'nieuw', 'gewijzigd', 'vervallen' or 'verplaatst' (now played in another hall)
+	// old_text / new_text = the match as text before and after
+	// tasks_text = what happened to its tellen / fluiten tasks, for example 'Tellen Heren 2 verwijderd'
+	$import_changes_table = vtc_taken_import_changes_table_name();
+
+	$sql = "CREATE TABLE $import_changes_table (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		import_id bigint(20) unsigned NOT NULL,
+		match_id bigint(20) unsigned NOT NULL,
+		code varchar(50) NOT NULL,
+		change_type varchar(20) NOT NULL,
+		old_text varchar(255) NOT NULL DEFAULT '',
+		new_text varchar(255) NOT NULL DEFAULT '',
+		tasks_text varchar(255) NOT NULL DEFAULT '',
+		PRIMARY KEY  (id),
+		KEY import_id (import_id)
+	) $charset_collate;";
+
+	dbDelta($sql);
+
 	vtc_taken_add_role();
 
 	update_option('vtc_taken_db_version', VTC_TAKEN_DB_VERSION);

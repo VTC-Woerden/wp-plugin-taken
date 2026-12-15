@@ -389,20 +389,25 @@ function vtc_taken_fetch_nevobo_matches($url = VTC_TAKEN_NEVOBO_URL) {
  * - New matches are added.
  * - Changed matches (other time, field, team or status) are updated and get a red marker.
  * - When a match is cancelled ('vervallen'), its tellen / fluiten tasks are removed.
+ * - Every run is saved in the log, with every home match that changed (see nevobo-log.php).
+ *
+ * $by = who started it: 'automatisch' or the name of the user. Saved in the log.
  *
  * Returns an array with:
  *   'error'    => text, empty when everything went fine
  *   'messages' => list of texts about new / changed / cancelled matches
  */
-function vtc_taken_import_matches() {
+function vtc_taken_import_matches($by = 'automatisch') {
 	$nevobo_matches = vtc_taken_fetch_nevobo_matches();
 
 	// A text instead of an array means something went wrong
 	if (!is_array($nevobo_matches)) {
+		vtc_taken_save_import_run($by, 'fout', $nevobo_matches);
 		return array('error' => $nevobo_matches, 'messages' => array());
 	}
 
 	$messages = array();
+	$changes = array();
 	$new_matches = array();
 	$today = current_time('Y-m-d') . ' 00:00:00';
 
@@ -421,8 +426,9 @@ function vtc_taken_import_matches() {
 		// A new match
 		if (!$existing) {
 			$new['changed'] = 1;
-			vtc_taken_add_match($new);
+			$match_id = vtc_taken_add_match($new);
 			$new_matches[] = 'Nieuw: ' . $name;
+			$changes[] = vtc_taken_import_change('nieuw', $match_id, $new['code'], null, $new);
 			continue;
 		}
 
@@ -442,12 +448,19 @@ function vtc_taken_import_matches() {
 		vtc_taken_update_match($existing->id, $new);
 
 		if ($new['status'] == 'vervallen') {
+			// The tasks text first: after the delete there are no tasks left to name
+			$tasks_text = vtc_taken_match_tasks_log_text($existing->id, 'verwijderd');
 			vtc_taken_delete_match_tasks($existing->id);
 			$messages[] = 'Vervallen (tellen/fluiten verwijderd): ' . $name;
+			$changes[] = vtc_taken_import_change('vervallen', $existing->id, $new['code'], $existing, $new, $tasks_text);
 		} else {
+			$action = $existing->match_date != $new['match_date'] ? 'verplaatst' : 'aangepast';
+			$tasks_text = vtc_taken_match_tasks_log_text($existing->id, $action);
+
 			// Update the date and text of the tellen / fluiten tasks of this match
 			vtc_taken_refresh_match_tasks($existing->id);
 			$messages[] = 'Gewijzigd: ' . $name;
+			$changes[] = vtc_taken_import_change('gewijzigd', $existing->id, $new['code'], $existing, $new, $tasks_text);
 		}
 	}
 
@@ -460,9 +473,12 @@ function vtc_taken_import_matches() {
 	}
 
 	// Also get the away matches of our teams (for the warnings on the Wedstrijden page)
-	$messages = array_merge($messages, vtc_taken_import_away_matches());
+	$away = vtc_taken_import_away_matches();
+	$messages = array_merge($messages, $away['messages']);
+	$changes = array_merge($changes, $away['changes']);
 
 	update_option('vtc_taken_last_import', current_time('mysql'));
+	vtc_taken_save_import_run($by, 'ok', $away['error'], $changes, $away['count']);
 
 	return array('error' => '', 'messages' => $messages);
 }
@@ -473,17 +489,23 @@ function vtc_taken_import_matches() {
  * They are saved with is_home = 0. They don't get tellen / fluiten tasks and never get a red marker,
  * they are only used to show who plays away, and to warn when such a team gets a task.
  *
- * Returns a list of messages for the import result.
+ * Returns an array with:
+ *   'messages' => list of texts for the import result
+ *   'changes'  => home matches that moved to another hall, for the log (see vtc_taken_import_change)
+ *   'count'    => number of away matches added or changed
+ *   'error'    => a warning when the club export could not be read, otherwise ''
  */
 function vtc_taken_import_away_matches() {
 	$club_matches = vtc_taken_fetch_nevobo_matches(VTC_TAKEN_NEVOBO_CLUB_URL);
 
 	// A text instead of an array means something went wrong. The home matches are still imported.
 	if (!is_array($club_matches)) {
-		return array('Let op: de uitwedstrijden konden niet worden opgehaald. ' . $club_matches);
+		$error = 'Let op: de uitwedstrijden konden niet worden opgehaald. ' . $club_matches;
+		return array('messages' => array($error), 'changes' => array(), 'count' => 0, 'error' => $error);
 	}
 
 	$messages = array();
+	$changes = array();
 	$added = 0;
 	$updated = 0;
 	$today = current_time('Y-m-d') . ' 00:00:00';
@@ -508,8 +530,10 @@ function vtc_taken_import_away_matches() {
 		// A match that was in our hall, but is now played somewhere else
 		if ($existing->is_home == 1) {
 			$new['changed'] = 1;
+			$tasks_text = vtc_taken_match_tasks_log_text($existing->id, 'verwijderd');
 			vtc_taken_update_match($existing->id, $new);
 			vtc_taken_delete_match_tasks($existing->id);
+			$changes[] = vtc_taken_import_change('verplaatst', $existing->id, $new['code'], $existing, $new, $tasks_text);
 			$messages[] = 'Verplaatst naar een andere zaal (tellen/fluiten verwijderd): ' . $new['home_team'] . ' - ' . $new['away_team']
 				. ' (' . vtc_taken_format_date($new['match_date'], true) . ')';
 			continue;
@@ -531,7 +555,7 @@ function vtc_taken_import_away_matches() {
 		$messages[] = 'Uitwedstrijden: ' . $added . ' nieuw, ' . $updated . ' gewijzigd.';
 	}
 
-	return $messages;
+	return array('messages' => $messages, 'changes' => $changes, 'count' => $added + $updated, 'error' => '');
 }
 
 /*

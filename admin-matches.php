@@ -29,7 +29,7 @@ function vtc_taken_admin_files($hook) {
 	}
 
 	// Raise the version numbers when you change these files, so browsers load the new version
-	wp_enqueue_style('vtc_taken_admin', plugin_dir_url(__FILE__) . 'admin-style.css', array(), '1.8.0');
+	wp_enqueue_style('vtc_taken_admin', plugin_dir_url(__FILE__) . 'admin-style.css', array(), '1.9.2');
 	wp_enqueue_script('vtc_taken_admin', plugin_dir_url(__FILE__) . 'admin-matches.js', array(), '1.6.0', true);
 
 	// The task form: Dutch calendar and time fields. 'jquery-ui-datepicker' comes with WordPress.
@@ -389,6 +389,14 @@ function vtc_taken_show_matches_messages() {
 		echo '<div class="notice notice-success is-dismissible"><p>Alle wijzigingen zijn als gezien gemarkeerd.</p></div>';
 	}
 
+	vtc_taken_show_import_result();
+}
+
+/*
+ * The result of an import with a button, after the redirect.
+ * Used on the Wedstrijden page and on the Nevobo-updates page.
+ */
+function vtc_taken_show_import_result() {
 	// The import result is saved for a minute in a "transient" (temporary option), per user
 	$result = get_transient('vtc_taken_import_result_' . get_current_user_id());
 
@@ -434,7 +442,7 @@ function vtc_taken_handle_import() {
 	}
 	check_admin_referer('vtc_taken_import');
 
-	$result = vtc_taken_import_matches();
+	$result = vtc_taken_run_nevobo_import(wp_get_current_user()->display_name);
 
 	set_transient('vtc_taken_import_result_' . get_current_user_id(), $result, 60);
 

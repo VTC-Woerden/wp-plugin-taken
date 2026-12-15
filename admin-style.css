@@ -385,3 +385,96 @@
 .vtc-taken-week-table td .button-small {
 	margin-top: 6px;
 }
+
+/* Nevobo-updates page */
+.vtc-taken-nevobo-status {
+	max-width: 1000px;
+	margin: 15px 0;
+	padding: 5px 15px 12px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+}
+
+.vtc-taken-nevobo-status p {
+	margin: 8px 0;
+}
+
+.vtc-taken-nevobo-filter {
+	margin: 15px 0 10px;
+}
+
+.vtc-taken-nevobo-table .col-when {
+	width: 110px;
+}
+
+.vtc-taken-nevobo-table .col-by {
+	width: 110px;
+}
+
+.vtc-taken-nevobo-table .col-status {
+	width: 200px;
+}
+
+.vtc-taken-nevobo-error {
+	font-size: 12px;
+}
+
+.vtc-taken-nevobo-table summary {
+	cursor: pointer;
+}
+
+.vtc-taken-nevobo-changes {
+	width: 100%;
+	margin: 8px 0;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+
+.vtc-taken-nevobo-changes th,
+.vtc-taken-nevobo-changes td {
+	padding: 4px 8px;
+	border-bottom: 1px solid #f0f0f1;
+	text-align: left;
+	vertical-align: top;
+}
+
+.vtc-taken-nevobo-vervallen td:first-child,
+.vtc-taken-nevobo-verplaatst td:first-child {
+	color: #b32d2e;
+}
+
+.vtc-taken-nevobo-rest {
+	margin-top: 4px;
+}
+
+/* Phone: no header, every cell under the other, the change table scrolls sideways */
+@media screen and (max-width: 782px) {
+	.vtc-taken-nevobo-table thead {
+		display: none;
+	}
+
+	/* WordPress makes table rows flex on phones; one cell under the other is easier to read here */
+	.vtc-taken-nevobo-table tr {
+		display: block;
+	}
+
+	.vtc-taken-nevobo-table td {
+		display: block;
+		width: auto;
+		padding: 4px 12px;
+	}
+
+	.vtc-taken-nevobo-table tr td:first-child {
+		padding-top: 12px;
+		font-weight: 600;
+	}
+
+	.vtc-taken-nevobo-table tr td:last-child {
+		padding-bottom: 12px;
+	}
+
+	.vtc-taken-nevobo-changes {
+		display: block;
+		overflow-x: auto;
+	}
+}

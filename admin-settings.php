@@ -110,6 +110,19 @@ function vtc_taken_page_settings() {
 						</p>
 					</td>
 				</tr>
+				<tr>
+					<th>Nevobo</th>
+					<td>
+						<label>
+							<input type="checkbox" name="nevobo_auto" value="1" <?php checked(vtc_taken_nevobo_auto_enabled()); ?>>
+							Nevobo elke dag automatisch bijwerken
+						</label>
+						<p class="description">
+							Elke ochtend om <?php echo esc_html(VTC_TAKEN_NEVOBO_TIME); ?> worden de wedstrijden opgehaald, net als met de knop op de pagina Wedstrijden.
+							Verschuift of vervalt een wedstrijd, dan veranderen de taken voor tellen en fluiten mee.
+						</p>
+					</td>
+				</tr>
 				<?php foreach ($lists as $name => $info) : ?>
 					<tr>
 						<th><label for="vtc_taken_<?php echo esc_attr($name); ?>"><?php echo esc_html($info['label']); ?></label></th>
@@ -167,6 +180,7 @@ function vtc_taken_handle_save_settings() {
 	}
 
 	update_option('vtc_taken_weekbericht_auto', empty($_POST['weekbericht_auto']) ? 0 : 1);
+	update_option('vtc_taken_nevobo_auto', empty($_POST['nevobo_auto']) ? 0 : 1);
 
 	// The time window, between 0 and 10 hours
 	if (isset($_POST['task_window_minutes'])) {
