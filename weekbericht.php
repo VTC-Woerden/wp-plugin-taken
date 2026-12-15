@@ -41,7 +41,7 @@ function vtc_taken_week_range($year, $week) {
 
 // The year and week number of today (site time zone): array('year' => 2026, 'week' => 50)
 function vtc_taken_current_week() {
-	$today = new DateTime('now', wp_timezone());
+	$today = vtc_taken_now();
 
 	// 'o' is the year the ISO week belongs to: 1 January can still be in week 53 of the year before
 	return array(
@@ -387,7 +387,7 @@ function vtc_taken_add_to_week_log($year, $week, $by, $result) {
 	}
 
 	$log[vtc_taken_week_key($year, $week)][] = array(
-		'time' => current_time('mysql'),
+		'time' => vtc_taken_now_mysql(),
 		'by' => $by,
 		'sent' => $result['sent'],
 		'skipped' => $result['skipped'],
@@ -442,7 +442,7 @@ function vtc_taken_weekly_check($now = null) {
 	}
 
 	if (!$now instanceof DateTime) {
-		$now = new DateTime('now', wp_timezone());
+		$now = vtc_taken_now();
 	}
 
 	// 'N' = day of the week, 1 = Monday

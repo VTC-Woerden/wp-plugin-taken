@@ -128,7 +128,7 @@ function vtc_taken_render_team($team_id, $show_past, $show_team_name) {
 	$html .= "<thead><tr><th class='vtc-taken__col-date'>Datum</th><th class='vtc-taken__col-time'>Tijd</th><th>Taak</th></tr></thead>";
 	$html .= "<tbody>";
 
-	$today = current_time('Y-m-d');
+	$today = vtc_taken_today();
 
 	foreach ($tasks as $task) {
 		// Escape everything that comes from the database before printing it
@@ -186,7 +186,7 @@ function vtc_taken_format_table_date($task_date) {
 	$text = vtc_taken_format_date($task_date); // 'zaterdag 21 november 2026'
 	$year = date_create($task_date)->format('Y');
 
-	if ($year == current_time('Y')) {
+	if ($year == vtc_taken_now()->format('Y')) {
 		$text = substr($text, 0, -5); // remove ' 2026'
 	}
 

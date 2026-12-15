@@ -125,7 +125,7 @@ function vtc_taken_season_of_date($date) {
 }
 
 function vtc_taken_current_season() {
-	return vtc_taken_season_of_date(current_time('mysql'));
+	return vtc_taken_season_of_date(vtc_taken_now_mysql());
 }
 
 // '2026-2' becomes array('2026-07-01 00:00:00', '2026-12-31 23:59:59')
@@ -281,7 +281,7 @@ function vtc_taken_get_tasks_of_type_between($type, $start, $end) {
 function vtc_taken_add_match($data) {
 	global $wpdb;
 
-	$data['updated_at'] = current_time('mysql');
+	$data['updated_at'] = vtc_taken_now_mysql();
 	$wpdb->insert(vtc_taken_matches_table_name(), $data);
 
 	return $wpdb->insert_id;
@@ -290,7 +290,7 @@ function vtc_taken_add_match($data) {
 function vtc_taken_update_match($id, $data) {
 	global $wpdb;
 
-	$data['updated_at'] = current_time('mysql');
+	$data['updated_at'] = vtc_taken_now_mysql();
 	$wpdb->update(vtc_taken_matches_table_name(), $data, array('id' => $id));
 }
 
@@ -409,7 +409,7 @@ function vtc_taken_import_matches($by = 'automatisch') {
 	$messages = array();
 	$changes = array();
 	$new_matches = array();
-	$today = current_time('Y-m-d') . ' 00:00:00';
+	$today = vtc_taken_today() . ' 00:00:00';
 
 	foreach ($nevobo_matches as $new) {
 		if ($new['match_date'] < $today) {
@@ -477,7 +477,7 @@ function vtc_taken_import_matches($by = 'automatisch') {
 	$messages = array_merge($messages, $away['messages']);
 	$changes = array_merge($changes, $away['changes']);
 
-	update_option('vtc_taken_last_import', current_time('mysql'));
+	update_option('vtc_taken_last_import', vtc_taken_now_mysql());
 	vtc_taken_save_import_run($by, 'ok', $away['error'], $changes, $away['count']);
 
 	return array('error' => '', 'messages' => $messages);
@@ -508,7 +508,7 @@ function vtc_taken_import_away_matches() {
 	$changes = array();
 	$added = 0;
 	$updated = 0;
-	$today = current_time('Y-m-d') . ' 00:00:00';
+	$today = vtc_taken_today() . ' 00:00:00';
 
 	foreach ($club_matches as $new) {
 		// Home matches come from the hall export, past matches are never changed

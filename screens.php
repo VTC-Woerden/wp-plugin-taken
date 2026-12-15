@@ -71,7 +71,7 @@ function vtc_taken_show_wedstrijddag() {
 	// The date from the URL (2026-11-21), otherwise today
 	$date = isset($_GET['datum']) ? sanitize_text_field($_GET['datum']) : '';
 	if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-		$date = current_time('Y-m-d');
+		$date = vtc_taken_today();
 	}
 
 	$title = 'Wedstrijddag ' . vtc_taken_format_table_date($date);
@@ -82,8 +82,8 @@ function vtc_taken_show_wedstrijddag() {
 }
 
 function vtc_taken_show_weekschema() {
-	$week = isset($_GET['weeknummer']) ? intval($_GET['weeknummer']) : intval(current_time('W'));
-	$year = isset($_GET['jaar']) ? intval($_GET['jaar']) : intval(current_time('o')); // 'o' = the year the week belongs to
+	$week = isset($_GET['weeknummer']) ? intval($_GET['weeknummer']) : intval(vtc_taken_now()->format('W'));
+	$year = isset($_GET['jaar']) ? intval($_GET['jaar']) : intval(vtc_taken_now()->format('o')); // 'o' = the year the week belongs to
 	$columns = isset($_GET['columns']) ? intval($_GET['columns']) : 2;
 
 	// Keep the numbers sensible

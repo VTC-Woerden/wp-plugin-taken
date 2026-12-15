@@ -79,7 +79,7 @@ function vtc_taken_change_seasons() {
 
 	$dates = $wpdb->get_col($wpdb->prepare(
 		"SELECT DISTINCT DATE_FORMAT(task_date, '%%Y-%%m-01') FROM $table WHERE task_date >= %s",
-		current_time('Y-m-d') . ' 00:00:00'
+		vtc_taken_today() . ' 00:00:00'
 	));
 
 	foreach ($dates as $date) {
@@ -101,7 +101,7 @@ function vtc_taken_change_counts($task_date) {
 		return false;
 	}
 
-	if ($task_date < current_time('Y-m-d') . ' 00:00:00') {
+	if ($task_date < vtc_taken_today() . ' 00:00:00') {
 		return false;
 	}
 
@@ -192,7 +192,7 @@ function vtc_taken_save_change($change_type, $team_id, $old, $new) {
 		'old_line' => $old ? vtc_taken_change_task_line($old) : '',
 		'new_line' => $new ? vtc_taken_change_task_line($new) : '',
 		'task_date' => $task->task_date,
-		'created_at' => current_time('mysql'),
+		'created_at' => vtc_taken_now_mysql(),
 	));
 }
 
@@ -408,7 +408,7 @@ function vtc_taken_skip_open_changes($team_id, $reason) {
 
 	return intval($wpdb->query($wpdb->prepare(
 		"UPDATE $table SET queued_at = %s, skipped = %s WHERE team_id = %d AND queued_at IS NULL AND skipped = ''",
-		current_time('mysql'),
+		vtc_taken_now_mysql(),
 		$reason,
 		$team_id
 	)));
@@ -423,7 +423,7 @@ function vtc_taken_get_handled_changes($days) {
 	global $wpdb;
 	$table = vtc_taken_changes_table_name();
 
-	$since = date('Y-m-d H:i:s', strtotime(current_time('mysql')) - $days * DAY_IN_SECONDS);
+	$since = vtc_taken_now_mysql(-$days * DAY_IN_SECONDS);
 
 	$rows = $wpdb->get_results($wpdb->prepare(
 		"SELECT * FROM $table WHERE queued_at IS NOT NULL AND queued_at >= %s ORDER BY queued_at DESC, team_id ASC, id ASC",
@@ -493,7 +493,7 @@ function vtc_taken_queue_changes($now = null) {
 	}
 
 	if (!$now instanceof DateTime) {
-		$now = new DateTime('now', wp_timezone());
+		$now = vtc_taken_now();
 	}
 
 	$week_range = vtc_taken_weekbericht_range_sent_today($now);
@@ -597,7 +597,7 @@ function vtc_taken_mark_changes($row_ids, $skipped) {
 
 	$wpdb->query($wpdb->prepare(
 		"UPDATE $table SET queued_at = %s, skipped = %s WHERE id IN (" . implode(',', $row_ids) . ")",
-		current_time('mysql'),
+		vtc_taken_now_mysql(),
 		$skipped
 	));
 }
@@ -607,7 +607,7 @@ function vtc_taken_clean_changes() {
 	global $wpdb;
 	$table = vtc_taken_changes_table_name();
 
-	$before = date('Y-m-d H:i:s', strtotime(current_time('mysql')) - YEAR_IN_SECONDS);
+	$before = vtc_taken_now_mysql(-YEAR_IN_SECONDS);
 
 	$wpdb->query($wpdb->prepare("DELETE FROM $table WHERE queued_at IS NOT NULL AND queued_at < %s", $before));
 }

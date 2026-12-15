@@ -112,7 +112,7 @@ function vtc_taken_save_import_run($by, $status, $error, $changes = array(), $co
 	}
 
 	$wpdb->insert(vtc_taken_imports_table_name(), array(
-		'started_at' => current_time('mysql'),
+		'started_at' => vtc_taken_now_mysql(),
 		'run_by' => substr($by, 0, 100),
 		'status' => $status,
 		'error' => $error,

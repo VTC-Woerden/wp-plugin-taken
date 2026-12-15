@@ -524,7 +524,7 @@ function vtc_taken_handle_export() {
 	if ($filters['team']) {
 		$name .= '-' . sanitize_title(get_the_title($filters['team']));
 	}
-	$name .= '-' . current_time('Y-m-d') . '.xlsx';
+	$name .= '-' . vtc_taken_today() . '.xlsx';
 
 	$xlsx->downloadAs($name);
 	exit;

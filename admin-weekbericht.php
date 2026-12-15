@@ -61,7 +61,7 @@ function vtc_taken_page_weekbericht() {
 	$comm = vtc_taken_comm_available();
 	$rows = vtc_taken_week_overview($year, $week);
 	$log = vtc_taken_week_log($year, $week);
-	$is_past = $range['end'] < current_time('Y-m-d');
+	$is_past = $range['end'] < vtc_taken_today();
 	?>
 	<div class="wrap">
 		<h1>Weekbericht</h1>

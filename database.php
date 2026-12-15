@@ -118,7 +118,7 @@ function vtc_taken_get_tasks($team_id = 0, $show_past = false, $type = '') {
 	if (!$show_past) {
 		// From the start of today, so a task at 10:00 is still shown in the afternoon
 		$where[] = '(task_date IS NULL OR task_date >= %s)';
-		$values[] = current_time('Y-m-d') . ' 00:00:00';
+		$values[] = vtc_taken_today() . ' 00:00:00';
 	}
 
 	$sql = "SELECT * FROM $table";
@@ -144,7 +144,7 @@ function vtc_taken_get_tasks($team_id = 0, $show_past = false, $type = '') {
 function vtc_taken_add_task($data) {
 	global $wpdb;
 
-	$data['created_at'] = current_time('mysql');
+	$data['created_at'] = vtc_taken_now_mysql();
 
 	$wpdb->insert(vtc_taken_table_name(), $data);
 	$id = $wpdb->insert_id;

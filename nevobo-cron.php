@@ -169,7 +169,7 @@ function vtc_taken_clean_import_log() {
 	$imports = vtc_taken_imports_table_name();
 	$changes = vtc_taken_import_changes_table_name();
 
-	$before = date('Y-m-d H:i:s', strtotime(current_time('mysql')) - YEAR_IN_SECONDS);
+	$before = vtc_taken_now_mysql(-YEAR_IN_SECONDS);
 
 	$wpdb->query($wpdb->prepare(
 		"DELETE c FROM $changes c JOIN $imports i ON i.id = c.import_id WHERE i.started_at < %s",

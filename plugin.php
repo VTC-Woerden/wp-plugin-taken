@@ -32,6 +32,7 @@ define('VTC_TAKEN_CLUB_NAME', 'VTC Woerden');
 // You can change it on the Instellingen page, this is only used until it is saved there.
 define('VTC_TAKEN_MATCH_MINUTES', 120);
 
+require_once(dirname(__FILE__) . '/clock.php');
 require_once(dirname(__FILE__) . '/database.php');
 require_once(dirname(__FILE__) . '/matches.php');
 require_once(dirname(__FILE__) . '/nevobo-log.php');
