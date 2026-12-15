@@ -478,3 +478,12 @@
 		overflow-x: auto;
 	}
 }
+
+/* Wijzigingen page: the buttons of one team under each other */
+.vtc-taken-changes-actions {
+	width: 140px;
+}
+
+.vtc-taken-changes-actions form {
+	margin: 0 0 6px;
+}

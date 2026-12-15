@@ -115,6 +115,32 @@ function vtc_taken_install() {
 
 	dbDelta($sql);
 
+	// The changes to tasks in a season that is klaar, for the change emails (see wijzigingen.php).
+	// change_type = 'nieuw', 'gewijzigd' or 'verwijderd'
+	// old_line / new_line = the task as text before and after ('' when there is none)
+	// task_date  = the date of the task (the new one, or the old one when it is gone)
+	// queued_at  = when it went into the Communicatie queue; NULL = still open
+	// skipped    = '' or why it was not sent, for example 'weekbericht'
+	$changes_table = vtc_taken_changes_table_name();
+
+	$sql = "CREATE TABLE $changes_table (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		task_id bigint(20) unsigned NOT NULL,
+		team_id bigint(20) unsigned NOT NULL,
+		change_type varchar(20) NOT NULL,
+		old_line text NULL,
+		new_line text NULL,
+		task_date datetime NULL,
+		created_at datetime NOT NULL,
+		queued_at datetime NULL,
+		skipped varchar(50) NOT NULL DEFAULT '',
+		PRIMARY KEY  (id),
+		KEY team_id (team_id),
+		KEY queued_at (queued_at)
+	) $charset_collate;";
+
+	dbDelta($sql);
+
 	vtc_taken_add_role();
 
 	update_option('vtc_taken_db_version', VTC_TAKEN_DB_VERSION);

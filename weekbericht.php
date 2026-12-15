@@ -402,11 +402,19 @@ function vtc_taken_add_to_week_log($year, $week, $by, $result) {
 
 /*
  * ------------------------------------------------------------
- * Automatic: every Monday morning
+ * Automatic: every morning at 06:00
  * ------------------------------------------------------------
  *
- * A daily WP-Cron event at 06:00 (site time zone). On Monday it puts the weekbericht of that week
- * in the queue, so Communicatie sends it at 08:00. It does nothing when:
+ * A WP-Cron event every day at 06:00 (site time zone), after the Nevobo update of 05:45.
+ * It does two things, in this order, so Communicatie sends both at 08:00:
+ * 1. the weekbericht (only on Monday, see below)
+ * 2. the change emails (every day, see vtc_taken_queue_changes in wijzigingen.php)
+ *
+ * Like the Nevobo update it is a single event that plans the next one at the next 06:00 site time,
+ * so it stays at 06:00 after summer and winter time (a WP 'daily' event would move to 05:00 or 07:00,
+ * and 05:00 is before the Nevobo update).
+ *
+ * The weekbericht: on Monday it puts the weekbericht of that week in the queue. It does nothing when:
  * - the setting "Weekbericht automatisch versturen" is off (Taken > Instellingen),
  * - today is not Monday,
  * - this week is already in the log (sent automatically or by hand), so nobody gets it twice.
@@ -460,32 +468,36 @@ function vtc_taken_weekly_check($now = null) {
 	return 'sent';
 }
 
-// WP-Cron calls the hook with no arguments; this keeps $now out of it
+// The morning run. WP-Cron calls the hook with no arguments.
 function vtc_taken_cron_weekly_check() {
+	// Plan tomorrow first, so a crash below does not stop the next runs
+	wp_schedule_single_event(vtc_taken_next_daily_time(VTC_TAKEN_WEEK_CHECK_TIME), 'vtc_taken_weekly_check');
+
+	// The weekbericht first: on Monday the change emails leave out what it already shows
 	vtc_taken_weekly_check();
+	vtc_taken_queue_changes();
+	vtc_taken_clean_changes();
 }
 
 add_action('vtc_taken_weekly_check', 'vtc_taken_cron_weekly_check');
 
 /*
- * Plans the daily event, when it is not planned yet. Runs on every page load (cheap: one lookup),
+ * Plans the next run, when none is planned. Runs on every page load (cheap: one lookup),
  * so the event also exists after a plugin update, without deactivating and activating.
  */
 function vtc_taken_schedule_weekly_check() {
-	if (wp_next_scheduled('vtc_taken_weekly_check')) {
+	// Earlier versions planned a repeating 'daily' event. Replace it by the single event.
+	$event = wp_get_scheduled_event('vtc_taken_weekly_check');
+	if ($event && $event->schedule) {
+		wp_clear_scheduled_hook('vtc_taken_weekly_check');
+		$event = false;
+	}
+
+	if ($event) {
 		return;
 	}
 
-	// The next 06:00 in the site time zone
-	list($hour, $minute) = explode(':', VTC_TAKEN_WEEK_CHECK_TIME);
-	$next = new DateTime('now', wp_timezone());
-	$next->setTime(intval($hour), intval($minute), 0);
-
-	if ($next->getTimestamp() <= time()) {
-		$next->modify('+1 day');
-	}
-
-	wp_schedule_event($next->getTimestamp(), 'daily', 'vtc_taken_weekly_check');
+	wp_schedule_single_event(vtc_taken_next_daily_time(VTC_TAKEN_WEEK_CHECK_TIME), 'vtc_taken_weekly_check');
 }
 
 add_action('init', 'vtc_taken_schedule_weekly_check');

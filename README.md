@@ -6,8 +6,10 @@ WordPress plugin voor VTC Woerden om taken van teams te beheren en te tonen: alg
 
 - **Taken > Alle taken / Nieuwe taak**: taken per team (Algemeen, Bardienst), met datum, tijd en optionele eindtijd. Filteren op team en type, en exporteren naar Excel.
 - **Taken > Wedstrijden**: thuiswedstrijden uit Nevobo ophalen en per wedstrijd een team kiezen voor tellen en fluiten. Met een takenoverzicht per team, een teller per dag, de uitwedstrijden van die dag, en controles (rood als een team zelf speelt, oranje als een team die dag niet of uit speelt).
-- **Taken > Weekbericht**: per week welke teams taken hebben en wie het weekbericht krijgt (of waarom niet), met de tekst van het bericht en een knop om de week met de hand in de wachtrij te zetten. Zie hieronder.
-- **Taken > Instellingen**: weekbericht automatisch versturen (aan/uit), verborgen poules, tweede scheidsrechter, alleen tellers, de minimale tijd tussen eigen wedstrijd en taak, teams koppelen aan Nevobo, en gegevens overnemen uit de oude wedstrijd planner.
+- **Taken > Weekbericht**: per week welke teams taken hebben en wie het weekbericht krijgt (of waarom niet), met een voorbeeld van de e-mail, een testknop en een knop om de week met de hand in de wachtrij te zetten. Zie hieronder.
+- **Taken > Wijzigingen**: de wijzigingen in taken die nog verstuurd moeten worden, per team, met voorbeeld, testknop en *Niet versturen*, en wat de laatste 30 dagen is verstuurd. Zie hieronder.
+- **Taken > Nevobo-updates**: elke update van de wedstrijden uit Nevobo (elke dag om 05:45, of met de knop) en wat die veranderde.
+- **Taken > Instellingen**: weekbericht automatisch versturen (aan/uit), Nevobo elke dag bijwerken (aan/uit), per halfjaar of wijzigingen gemeld worden, verborgen poules, tweede scheidsrechter, alleen tellers, de minimale tijd tussen eigen wedstrijd en taak, teams koppelen aan Nevobo, en gegevens overnemen uit de oude wedstrijd planner.
 - **Rol "Takenbeheerder"**: kan alleen het Taken menu gebruiken.
 
 ## Op de website
@@ -31,6 +33,24 @@ Elke maandag om 08:00 krijgt ieder team met taken die week één e-mail met al z
 - Zet daarna bij Taken > Instellingen **Weekbericht automatisch versturen** aan. Elke maandag om 06:00 wordt de week dan in de wachtrij gezet, tenzij die week al eerder verstuurd is.
 - Teams zonder gekoppelde groep of zonder leden worden overgeslagen; dat staat op de Weekbericht pagina.
 
+## Wijzigingsmails
+
+Verandert er iets aan een taak in een halfjaar dat **klaar** is, dan krijgt het team de volgende ochtend om 08:00 één e-mail met al zijn wijzigingen sinds de vorige. Dat geldt voor wijzigingen met de hand, bij het toewijzen van tellen/fluiten, en door de Nevobo update. Het ontwerp staat in [PLAN-wijzigingen.md](PLAN-wijzigingen.md).
+
+- Maak in Communicatie > Templates een template met de sleutel `takenwijziging`. Te gebruiken: `{{inhoud}}` (de lijst met wijzigingen), `{{aantal}}`, `{{link}}` (de teampagina), en van Communicatie zelf `{{naam}}`, `{{team}}` en `{{groep}}`.
+- Vink bij Taken > Instellingen een halfjaar pas aan als **klaar** als de eerste versie van de planning af is. Wijzigingen van daarvoor worden niet gemeld.
+- Elke ochtend om 06:00 gaan de wijzigingen per team in de wachtrij. Wijzigingen die tegen elkaar wegvallen (toegevoegd en weer verwijderd) worden niet gemeld. Op maandag blijft weg wat het weekbericht van die ochtend al laat zien.
+
+## Elke ochtend
+
+| tijd | wat |
+|---|---|
+| 05:45 | Nevobo update (wedstrijden ophalen) |
+| 06:00 | op maandag het weekbericht, daarna elke dag de wijzigingsmails, in de wachtrij van Communicatie |
+| 08:00 | Communicatie verstuurt de e-mails |
+
+Op productie moet de cron van TransIP draaien (zie de README van Communicatie), anders lopen deze taken alleen als iemand de site bezoekt.
+
 ## Vereisten
 
 - Het `teams` post type (komt uit het thema van de website).
@@ -39,7 +59,7 @@ Elke maandag om 08:00 krijgt ieder team met taken die week één e-mail met al z
 
 ## Database
 
-Eigen tabellen `wp_vtc_tasks` en `wp_vtc_matches`. Ze worden bij het activeren aangemaakt en bij een update automatisch bijgewerkt (`VTC_TAKEN_DB_VERSION` in `plugin.php`).
+Eigen tabellen `wp_vtc_tasks`, `wp_vtc_matches`, `wp_vtc_taken_imports` en `wp_vtc_taken_import_changes` (het logboek van de Nevobo updates) en `wp_vtc_taken_changes` (de wijzigingen voor de wijzigingsmails). Ze worden bij het activeren aangemaakt en bij een update automatisch bijgewerkt (`VTC_TAKEN_DB_VERSION` in `plugin.php`).
 
 ## Deploy
 

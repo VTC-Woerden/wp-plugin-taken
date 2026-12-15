@@ -123,6 +123,24 @@ function vtc_taken_page_settings() {
 						</p>
 					</td>
 				</tr>
+				<tr>
+					<th>Wijzigingsmails</th>
+					<td>
+						<?php foreach (vtc_taken_change_seasons() as $season) : ?>
+							<input type="hidden" name="seasons_shown[]" value="<?php echo esc_attr($season); ?>">
+							<label class="vtc-taken-season-klaar">
+								<input type="checkbox" name="seasons_klaar[]" value="<?php echo esc_attr($season); ?>" <?php checked(vtc_taken_season_is_klaar($season)); ?>>
+								<?php echo esc_html(vtc_taken_season_label($season)); ?>: klaar, wijzigingen melden
+							</label><br>
+						<?php endforeach; ?>
+						<p class="description">
+							Vink een halfjaar pas aan als de eerste versie van de planning af is.
+							Vanaf dat moment krijgt een team de volgende ochtend een e-mail als er iets aan zijn taken verandert,
+							ook als Nevobo een wedstrijd verplaatst. Wijzigingen van vóór het aanvinken worden niet gemeld.
+							Zie <a href="<?php echo esc_url(admin_url('admin.php?page=vtc-taken-wijzigingen')); ?>">Wijzigingen</a>.
+						</p>
+					</td>
+				</tr>
 				<?php foreach ($lists as $name => $info) : ?>
 					<tr>
 						<th><label for="vtc_taken_<?php echo esc_attr($name); ?>"><?php echo esc_html($info['label']); ?></label></th>
@@ -181,6 +199,16 @@ function vtc_taken_handle_save_settings() {
 
 	update_option('vtc_taken_weekbericht_auto', empty($_POST['weekbericht_auto']) ? 0 : 1);
 	update_option('vtc_taken_nevobo_auto', empty($_POST['nevobo_auto']) ? 0 : 1);
+
+	// Only the seasons that were on the page change; older seasons keep what they had
+	$shown = isset($_POST['seasons_shown']) ? array_map('sanitize_text_field', (array) $_POST['seasons_shown']) : array();
+	$klaar = isset($_POST['seasons_klaar']) ? array_map('sanitize_text_field', (array) $_POST['seasons_klaar']) : array();
+
+	foreach ($shown as $season) {
+		if (preg_match('/^\d{4}-[12]$/', $season)) {
+			vtc_taken_set_season_klaar($season, in_array($season, $klaar, true));
+		}
+	}
 
 	// The time window, between 0 and 10 hours
 	if (isset($_POST['task_window_minutes'])) {

@@ -70,6 +70,8 @@ What is saved, per change:
 | task removed | `verwijderd` for the team |
 | date, time, title or description changed | `gewijzigd` for the team, with the old and new text |
 | task moved to another team | `verwijderd` for the old team, `nieuw` for the new team |
+| task moved into a klaar season (from one that is not klaar) | `nieuw` |
+| task moved out of a klaar season (to the past or a season that is not klaar) | `verwijderd` |
 | saved without a real change | nothing |
 
 A row is only saved when the old or the new date is in a season marked klaar, and that date is
@@ -91,8 +93,14 @@ When nothing is left for a team, it gets no email.
 ### Monday and the weekbericht
 
 On Monday the weekbericht shows the new state of this week anyway. So when the weekbericht of
-this week is queued in the same run, changes to tasks in this week are left out of the
-change email of that team (and marked as handled), so the team does not get the same news twice.
+this week was queued that same morning, new and changed tasks in this week are left out of the
+change email of that team (and marked as handled, skipped `weekbericht`), so the team does not get
+the same news twice. A task in this week that was **removed** stays in the change email: the
+weekbericht cannot show what is gone.
+
+The 06:00 event (`vtc_taken_weekly_check`) was a WP `daily` event. It is now a single event at a
+fixed 06:00 site time like the Nevobo update, because a `daily` event would run at 05:00 in summer,
+before the 05:45 Nevobo update. The old repeating event is replaced automatically.
 
 ---
 
@@ -154,12 +162,12 @@ New table **`wp_vtc_taken_changes`** (DB version bump in `plugin.php` / `install
 | `task_id` | the task (stays after the task is deleted) |
 | `team_id` | the team that gets the email |
 | `change_type` | `nieuw`, `gewijzigd` or `verwijderd` |
-| `old_line` | the task as text before the change (empty for `nieuw`) |
+| `old_line` | the task as text before the change, for example `Zaterdag 12 december 14:00 - 17:00 Bardienst` (empty for `nieuw`) |
 | `new_line` | the task as text after the change (empty for `verwijderd`) |
 | `task_date` | date of the task (the new one, or the old one when removed), for sorting and the Monday rule |
 | `created_at` | when it changed |
-| `queued_at` | when it went into the Communicatie queue; `NULL` = still open |
-| `skipped` | `''`, or why it was not sent (`weekbericht`, `team niet gekoppeld`, `handmatig verwijderd`) |
+| `queued_at` | when it was handled: put in the Communicatie queue, or skipped; `NULL` = still open |
+| `skipped` | `''` when it was sent, or why not: `handmatig` (*Niet versturen*), `weekbericht`, `niets` (changes cancelled out), `geen-ontvangers` |
 
 Rows older than a year are removed by the daily event.
 
@@ -186,7 +194,7 @@ New section **Wijzigingsmails**:
   (via `vtc_comm_send_test()`), the same as on the Weekbericht page.
 - Per team a button **Niet versturen**: marks its open changes as handled, for example after
   a mistake that was fixed right away.
-- Below: the last 30 days of sent changes (when, which team, how many changes).
+- Below: **Afgehandeld in de laatste 30 dagen**: per email or skip, when, which team, how many changes (opens to the text), and why it was not sent when it was skipped.
 - Warnings at the top when Communicatie is not active, the template `takenwijziging` does not exist,
   or no season is marked klaar.
 
@@ -288,11 +296,11 @@ No change needed in the Communicatie plugin (uses API version 2 for preview and 
 
 ## 8. Build order
 
-1. **Recording** — the table, the seasons option, recording in add/update/delete and the match delete.
+1. ✅ **Recording** — the table, the seasons option, recording in add/update/delete and the match delete.
    Check with wp-cli: change tasks in a klaar and a not-klaar season, look at the rows.
-2. **Text** — combining the rows per team and the plain-text list. Check the combine rules with wp-cli.
-3. **Page** — Taken > Wijzigingen with preview, test, *Niet versturen*, and the setting on Instellingen.
-4. **Automatic** — the daily event queues the change emails; the Monday rule with the weekbericht.
+2. ✅ **Text** — combining the rows per team and the plain-text list. Check the combine rules with wp-cli.
+3. ✅ **Page** — Taken > Wijzigingen with preview, test, *Niet versturen*, and the setting on Instellingen.
+4. ✅ **Automatic** — the daily event queues the change emails; the Monday rule with the weekbericht.
 5. **Local test** — template `takenwijziging`, mark a season klaar, change tasks by hand, by assigning
    a match and with a faked Nevobo change, run the daily event, send with *Nu verwerken*, check Mailpit.
 6. ✅ **Nevobo log** — the two log tables; `vtc_taken_import_matches()` saves runs and changes; the button logs too.

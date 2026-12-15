@@ -81,16 +81,24 @@ function vtc_taken_release_nevobo_lock() {
  * ------------------------------------------------------------
  */
 
+// The next 05:45 in the site time zone, as a timestamp. $now: see vtc_taken_next_daily_time().
+function vtc_taken_next_nevobo_time($now = null) {
+	return vtc_taken_next_daily_time(VTC_TAKEN_NEVOBO_TIME, $now);
+}
+
 /*
- * The next 05:45 in the site time zone, as a timestamp. Always later than $now.
+ * The next time this clock time ('05:45') comes, in the site time zone, as a timestamp.
+ * Always later than $now. Also the 05:45 on the clock on the days summer or winter time starts.
+ * Used for the Nevobo update and for the morning run of the weekbericht and change emails.
+ *
  * $now is only for testing: a DateTime to use instead of the current time.
  */
-function vtc_taken_next_nevobo_time($now = null) {
+function vtc_taken_next_daily_time($clock_time, $now = null) {
 	if (!$now instanceof DateTime) {
 		$now = new DateTime('now', wp_timezone());
 	}
 
-	list($hour, $minute) = explode(':', VTC_TAKEN_NEVOBO_TIME);
+	list($hour, $minute) = explode(':', $clock_time);
 
 	$next = clone $now;
 	$next->setTime(intval($hour), intval($minute), 0);

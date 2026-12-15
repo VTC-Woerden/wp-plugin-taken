@@ -147,22 +147,36 @@ function vtc_taken_add_task($data) {
 	$data['created_at'] = current_time('mysql');
 
 	$wpdb->insert(vtc_taken_table_name(), $data);
+	$id = $wpdb->insert_id;
 
-	return $wpdb->insert_id;
+	// For the change emails (wijzigingen.php)
+	vtc_taken_record_task_added(vtc_taken_get_task($id));
+
+	return $id;
 }
 
 // Changes an existing task
 function vtc_taken_update_task($id, $data) {
 	global $wpdb;
 
+	$old = vtc_taken_get_task($id);
+
 	$wpdb->update(vtc_taken_table_name(), $data, array('id' => $id));
+
+	// For the change emails (wijzigingen.php)
+	vtc_taken_record_task_updated($old, vtc_taken_get_task($id));
 }
 
 // Removes a task
 function vtc_taken_delete_task($id) {
 	global $wpdb;
 
+	$old = vtc_taken_get_task($id);
+
 	$wpdb->delete(vtc_taken_table_name(), array('id' => $id), array('%d'));
+
+	// For the change emails (wijzigingen.php)
+	vtc_taken_record_task_deleted($old);
 }
 
 /*

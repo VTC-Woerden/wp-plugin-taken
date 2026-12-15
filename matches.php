@@ -665,8 +665,13 @@ function vtc_taken_refresh_match_tasks($match_id) {
 	}
 }
 
+// Removes the tellen / fluiten tasks of a match. One by one, so each removal is recorded for the change emails.
 function vtc_taken_delete_match_tasks($match_id) {
-	global $wpdb;
+	foreach (array('tellen', 'fluiten') as $type) {
+		$task = vtc_taken_get_match_task($match_id, $type);
 
-	$wpdb->delete(vtc_taken_table_name(), array('match_id' => $match_id), array('%d'));
+		if ($task) {
+			vtc_taken_delete_task($task->id);
+		}
+	}
 }
