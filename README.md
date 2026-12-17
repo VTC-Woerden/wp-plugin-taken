@@ -49,7 +49,7 @@ Verandert er iets aan een taak in een halfjaar dat **klaar** is, dan krijgt het 
 | 06:00 | op maandag het weekbericht, daarna elke dag de wijzigingsmails, in de wachtrij van Communicatie |
 | 08:00 | Communicatie verstuurt de e-mails |
 
-Op productie moet de cron van TransIP draaien (zie de README van Communicatie), anders lopen deze taken alleen als iemand de site bezoekt.
+Op productie moet de cronjob van TransIP draaien, anders lopen deze taken alleen als iemand de site bezoekt. Hoe je die instelt: [Productie: cron instellen](https://github.com/VTC-Woerden/wp-plugin-communicatie#productie-cron-instellen) in de README van Communicatie.
 
 ## Vereisten
 
